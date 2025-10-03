@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Halloween Gartic</title>
+<style>
+body { font-family: Arial, sans-serif; background: #111; color: #fff; text-align: center; }
+canvas { border: 2px solid #fff; margin-top: 10px; }
+button { padding: 10px 20px; margin: 5px; }
+</style>
+</head>
+<body>
+<h1>Halloween Gartic</h1>
+<input type="text" id="roomInput" placeholder="Room Name">
+<button id="createRoomBtn">Create Room</button>
+<p id="status"></p>
+<canvas id="canvas" width="600" height="400"></canvas>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let drawing = false;
+
+document.getElementById('createRoomBtn').onclick = () => {
+    const room = document.getElementById('roomInput').value;
+    if (!room) return alert('Enter room name');
+    socket.emit('createRoom', { room: room, settings: { rounds: 3, time: 60 } });
+    document.getElementById('status').innerText = 'Room created: ' + room;
+};
+
+canvas.addEventListener('mousedown', () => drawing = true);
+canvas.addEventListener('mouseup', () => drawing = false);
+canvas.addEventListener('mousemove', (e) => {
+    if (!drawing) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    ctx.fillStyle = 'orange';
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fill();
+});
+</script>
+</body>
+</html>
